@@ -76,8 +76,12 @@ export function capital(s: string) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
+/** The plural label for a type: book → Books, company → Companies, personal-essay → Personal essays. */
 export function typeLabel(t: string) {
-  return TYPE_LABEL[t] ?? capital(t.replace(/-/g, " "));
+  if (TYPE_LABEL[t]) return TYPE_LABEL[t];
+  const w = t.replace(/-/g, " ");
+  const plural = /[^aeiou]y$/.test(w) ? w.slice(0, -1) + "ies" : /(s|x|z|ch|sh)$/.test(w) ? w + "es" : w + "s";
+  return capital(plural);
 }
 
 export function singularType(t: string) {

@@ -1,5 +1,19 @@
 import type { ParsedPage, WikiLink } from "./types";
 
+/**
+ * The kind of a page from its **Type:** line: the words before any qualifier, as one key.
+ * "book (fiction)" → book, "personal essay / race account" → personal-essay, "technical reference" → technical-reference.
+ */
+export function typeKey(raw: string): string {
+  const head = raw.trim().split(/\s*(?:\(|\/|\||·|—|–|;|,|:)\s*/)[0].toLowerCase();
+  return head.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "page";
+}
+
+/** How a type key is written back into a page's **Type:** line. */
+export function typeWritten(key: string): string {
+  return key === "source-summary" ? key : key.replace(/-/g, " ");
+}
+
 const WIKI_LINK_RE = /\[\[([^\]]+)\]\]/g;
 
 function extractWikiLinks(text: string): WikiLink[] {
@@ -43,6 +57,7 @@ export function parsePage(path: string, raw: string): ParsedPage {
 
   let title = "";
   let type = "page";
+  let sourceFile = false;
   let domain: string[] = [];
   let sources: string[] = [];
   let lastUpdated = "";
@@ -66,11 +81,12 @@ export function parsePage(path: string, raw: string): ParsedPage {
 
     const typeMatch = line.match(/^\*\*Type:\*\*\s*(.+)$/);
     if (typeMatch) {
-      // Take first token before " / " or " | "
-      type = typeMatch[1].trim().split(/[\s/|]+/)[0].toLowerCase();
+      type = typeKey(typeMatch[1]);
       metaEndLine = i;
       continue;
     }
+
+    if (/^\*\*Source file:\*\*/.test(line)) sourceFile = true;
 
     const domainMatch = line.match(/^\*\*Domain:\*\*\s*(.+)$/);
     if (domainMatch) {
@@ -101,6 +117,10 @@ export function parsePage(path: string, raw: string): ParsedPage {
       continue;
     }
   }
+
+  // A source summary's **Type:** names the kind of source it summarises (book, article…), not the page:
+  // the page itself is a source summary, so a summary of a book is not counted as a book
+  if (sourceFile || /^summary:/i.test(title)) type = "source-summary";
 
   // Body is everything after the metadata block
   const bodyContent = lines.slice(metaEndLine + 1).join("\n").trim();

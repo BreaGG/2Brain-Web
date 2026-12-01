@@ -9,7 +9,7 @@ import { MODE_STORE } from "./WriteNote";
 import SignIn from "@/components/app/SignIn";
 import { editNote, type WriteResult } from "@/app/actions";
 import { buildSlugMap } from "@/lib/parser";
-import { singularType, typeLabel } from "@/lib/brain";
+import { singularType } from "@/lib/brain";
 
 /** Edit a note that is already in the wiki, in the same editor that writes new ones. */
 export default function EditNote({ i, accent, onDone }: { i: number; accent: string; onDone: () => void }) {
@@ -135,7 +135,7 @@ export default function EditNote({ i, accent, onDone }: { i: number; accent: str
       <div className="write-row">
         <label className="write-field">
           <span className="label">Type</span>
-          <Select label="Type" value={type} options={types.map((t) => ({ value: t, label: typeLabel(t).replace(/s$/, "") }))} onChange={setType} />
+          <Select label="Type" value={type} options={types.map((t) => ({ value: t, label: singularType(t) }))} onChange={setType} />
         </label>
         <label className="write-field">
           <span className="label">Domain</span>

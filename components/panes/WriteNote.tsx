@@ -6,7 +6,7 @@ import { useApp, ADD_ACCENT } from "@/components/app/context";
 import { Dot, Icon, Select } from "@/components/ui";
 import NoteEditor, { NotePicker, type EditMode, type PickNote } from "./NoteEditor";
 import { writeNote, type WriteResult } from "@/app/actions";
-import { singularType, typeLabel } from "@/lib/brain";
+import { singularType } from "@/lib/brain";
 import SignIn from "@/components/app/SignIn";
 
 
@@ -166,7 +166,7 @@ export default function WriteNote({ hideSignIn = false }: { hideSignIn?: boolean
           <Select
             label="Type"
             value={type}
-            options={types.map((t) => ({ value: t, label: typeLabel(t).replace(/s$/, "") }))}
+            options={types.map((t) => ({ value: t, label: singularType(t) }))}
             onChange={(t) => {
               setType(t);
               if (!bodyTouched) {

@@ -5,6 +5,8 @@
  * not change). Pure functions, shared by the server and the tests.
  * ─────────────────────────────────────────────────────────────────────────── */
 
+import { typeKey, typeWritten } from "./parser";
+
 export interface NoteEdit {
   title: string;
   type: string;
@@ -62,7 +64,8 @@ export function editedMarkdown(raw: string, edit: NoteEdit, today: string): stri
   };
 
   // a field is rewritten only when its meaning changed, so hand-written forms survive
-  if (value("type").split(/[\s/|]+/)[0]?.toLowerCase() !== edit.type) put("type", `**Type:** ${edit.type}`);
+  // a source summary's Type line names its source's kind, so it is left alone unless the page stops being one
+  if (edit.type !== "source-summary" && typeKey(value("type")) !== edit.type) put("type", `**Type:** ${typeWritten(edit.type)}`);
   const domains = value("domain").split(/\s*\/\s*/).map((d) => d.trim().toLowerCase()).filter(Boolean);
   if (domains.join("/") !== edit.domains.join("/")) put("domain", edit.domains.length ? `**Domain:** ${edit.domains.join(" / ")}` : null);
   const sources = linksIn(value("sources"));
