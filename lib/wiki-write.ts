@@ -1,4 +1,5 @@
 import "server-only";
+import { typeWritten } from "./parser";
 import { editedMarkdown, retitledIndex, sameText, type NoteEdit } from "./note-edit";
 
 /* ───────────────────────────────────────────────────────────────────────────
@@ -79,7 +80,7 @@ export interface NewNote {
 const today = () => new Date().toISOString().slice(0, 10);
 
 export function noteMarkdown(n: NewNote) {
-  const lines = [`# ${n.title}`, "", `**Type:** ${n.type}`, `**Domain:** ${n.domains.join(" / ")}`];
+  const lines = [`# ${n.title}`, "", `**Type:** ${typeWritten(n.type)}`, `**Domain:** ${n.domains.join(" / ")}`];
   if (n.sources.length) lines.push(`**Sources:** ${n.sources.map((s) => `[[${s}]]`).join(", ")}`);
   lines.push(`**Last updated:** ${today()}`, "", n.body.trim(), "");
   return lines.join("\n");
